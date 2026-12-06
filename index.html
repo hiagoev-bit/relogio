@@ -91,12 +91,12 @@ body.L-flip .dw,body.L-flip .info{display:none}
 body.L-flip .stage{grid-template-columns:minmax(0,1fr);gap:0;width:min(100%,calc((var(--vh,1vh)*100 - 30px)*2.7),1300px)}
 body.L-flip .fr{display:block;width:100%;container-type:inline-size}
 /* control keys built into the cabinet, under the chrome window */
-.fr .keys{display:flex;align-items:center;gap:1.4cqw;padding:2.2cqw .8cqw 0}
+.fr .keys{display:flex;align-items:center;gap:3cqw;padding:2.2cqw 1cqw .4cqw}
 .keys .date{margin-right:auto;font:600 max(10px,1.45cqw)/1.3 Jost,"Century Gothic",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#5a3e05;text-shadow:0 .12cqw 0 rgba(255,255,255,.45)}
-.keys .date b{color:inherit;font-weight:700}
+.keys .date b{display:block;margin-bottom:max(4px,.6cqw);color:inherit;font-weight:700}
 .keys .date,.keys .b span,.keys .pick{white-space:nowrap}
-.keys .ctl{flex-wrap:nowrap;gap:1.3cqw;align-items:flex-start}
-.keys .b{min-width:0;gap:.7cqw;color:#5a3e05;font:600 max(9px,1.15cqw)/1 Jost,"Century Gothic",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.keys .ctl{flex-wrap:nowrap;gap:2.2cqw;align-items:flex-start}
+.keys .b{min-width:0;gap:max(9px,1.5cqw);color:#5a3e05;font:600 max(9px,1.15cqw)/1 Jost,"Century Gothic",sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .keys .b i{width:7.6cqw;height:5cqw;min-width:48px;min-height:38px;border-radius:.7cqw;border:0;color:#2b2d30;
   background:linear-gradient(180deg,#fbfcfc,#d3d6d9 45%,#a4a8ad);box-shadow:0 .5cqw 0 #6f7378,0 .9cqw 1.1cqw rgba(0,0,0,.35),inset 0 .15cqw 0 #fff;transition:transform .1s,box-shadow .1s,background .2s}
 .keys .b svg{width:max(18px,2.5cqw);height:max(18px,2.5cqw)}
@@ -255,7 +255,7 @@ body.L-flip .fr{display:block;width:100%;container-type:inline-size}
       <button class="opt" data-l="antigo"><i class="sw v"></i><div><b>Antigo</b><span>Madeira, latão e números romanos</span></div></button>
       <button class="opt" data-l="flip"><i class="sw f"></i><div><b>Cartelas</b><span>Rádio-relógio amarelo anos 70, números que viram</span></div></button>
     </div>
-    <div class="acts"><span class="ver">Versão 2.4 · 6 de dezembro</span><button type="button" class="ok" id="lclose">Pronto</button></div>
+    <div class="acts"><span class="ver">Versão 2.5 · 6 de dezembro</span><button type="button" class="ok" id="lclose">Pronto</button></div>
   </div>
 </div>
 
@@ -409,7 +409,7 @@ function text(now){
   $('hm').textContent = String(now.getHours()).padStart(2,'0') + ':' + String(lastMin).padStart(2,'0');
   const w = fd.format(now), d = $('date'); d.textContent = '';
   const b = document.createElement('b'); b.textContent = w[0].toUpperCase() + w.slice(1);
-  d.append(b, (layout === 'antigo' ? ' ' : ', ') + fm.format(now));
+  d.append(b, (layout === 'antigo' || layout === 'flip' ? ' ' : ', ') + fm.format(now));
 }
 
 /* ---------- sound: off -> tick -> tick + hourly chime ---------- */
