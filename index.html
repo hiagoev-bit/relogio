@@ -87,11 +87,23 @@ body.L-antigo .b[aria-pressed=true] i,body.L-antigo .b.on i{background:linear-gr
 .fr{display:none}
 body.L-flip{--bg:#33402a;--ink:#f1efe6;--soft:#c9cbb8;--line:#9fa39a;--hot:#e03a2f;
   background:radial-gradient(ellipse at 50% 35%,#55663e,#33402a 60%,#222b1b)}
-body.L-flip .dw,body.L-flip .time{display:none}
-body.L-flip .stage{grid-template-columns:minmax(0,1fr);gap:clamp(8px,calc(var(--vh,1vh)*3),20px);width:min(100%,calc((var(--vh,1vh)*100 - 150px)*3.1),1100px)}
+body.L-flip .dw,body.L-flip .info{display:none}
+body.L-flip .stage{grid-template-columns:minmax(0,1fr);gap:0;width:min(100%,calc((var(--vh,1vh)*100 - 30px)*2.7),1300px)}
 body.L-flip .fr{display:block;width:100%;container-type:inline-size}
-body.L-flip .info{gap:clamp(6px,calc(var(--vh,1vh)*2.2),16px)}
-body.L-flip .date{text-transform:uppercase;letter-spacing:.2em;font-size:clamp(11px,calc(var(--vh,1vh)*3.2),15px);color:var(--soft)}
+/* control keys built into the cabinet, under the chrome window */
+.fr .keys{display:flex;align-items:center;gap:1.4cqw;padding:2.2cqw .8cqw 0}
+.keys .date{margin-right:auto;font:600 max(10px,1.45cqw)/1.3 Jost,"Century Gothic",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#5a3e05;text-shadow:0 .12cqw 0 rgba(255,255,255,.45)}
+.keys .date b{color:inherit;font-weight:700}
+.keys .date,.keys .b span,.keys .pick{white-space:nowrap}
+.keys .ctl{flex-wrap:nowrap;gap:1.3cqw;align-items:flex-start}
+.keys .b{min-width:0;gap:.7cqw;color:#5a3e05;font:600 max(9px,1.15cqw)/1 Jost,"Century Gothic",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.keys .b i{width:7.6cqw;height:5cqw;min-width:48px;min-height:38px;border-radius:.7cqw;border:0;color:#2b2d30;
+  background:linear-gradient(180deg,#fbfcfc,#d3d6d9 45%,#a4a8ad);box-shadow:0 .5cqw 0 #6f7378,0 .9cqw 1.1cqw rgba(0,0,0,.35),inset 0 .15cqw 0 #fff;transition:transform .1s,box-shadow .1s,background .2s}
+.keys .b svg{width:max(18px,2.5cqw);height:max(18px,2.5cqw)}
+.keys .b:active i{transform:translateY(.4cqw);box-shadow:0 .1cqw 0 #6f7378,0 .3cqw .5cqw rgba(0,0,0,.3)}
+.keys .b[aria-pressed=true] i,.keys .b.on i{background:linear-gradient(180deg,#ff7a63,#e03a2f 55%,#a8231b);color:#fff;transform:translateY(.35cqw);
+  box-shadow:0 .15cqw 0 #6f1a14,0 .3cqw .6cqw rgba(0,0,0,.3),inset 0 .2cqw .4cqw rgba(0,0,0,.3)}
+.keys .pick{min-height:44px;padding:0 0 0 .6cqw;color:#5a3e05;font:600 max(10px,1.3cqw)/1 Jost,"Century Gothic",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration-thickness:.12cqw}
 .fr .cab{border-radius:2.2cqw;padding:3cqw 2.2cqw 2.2cqw;background:linear-gradient(180deg,#f6c93a,#e3a91a 40%,#c98f0f);
   box-shadow:inset 0 .4cqw .6cqw rgba(255,255,255,.45),inset 0 -.6cqw 1cqw rgba(0,0,0,.25),0 2cqw 3cqw rgba(0,0,0,.45)}
 .fr .bez{padding:1cqw;border-radius:1.2cqw;background:linear-gradient(180deg,#f4f5f6,#b9bcc0 45%,#e6e8ea 55%,#8d9196)}
@@ -180,8 +192,8 @@ body.L-flip .date{text-transform:uppercase;letter-spacing:.2em;font-size:clamp(1
 <main class="app">
  <div class="stage">
   <div class="dw"><canvas id="dial" role="img" aria-label="Relógio de ponteiros"></canvas></div>
-  <div class="fr" role="img" aria-label="Rádio-relógio de cartelas">
-    <div class="cab"><div class="bez"><div class="win">
+  <div class="fr">
+    <div class="cab"><div class="bez"><div class="win" role="img" aria-label="Rádio-relógio de cartelas">
       <div class="drum"><ol id="drum"></ol></div>
       <div class="cards">
         <div class="fc" id="fh"><div class="h t"><span>--</span></div><div class="h b"><span>--</span></div><div class="h lf"><span>--</span></div><div class="h lb"><span>--</span></div></div>
@@ -194,7 +206,9 @@ body.L-flip .date{text-transform:uppercase;letter-spacing:.2em;font-size:clamp(1
         <div class="sc"><b>AM</b><span>53</span><span>60</span><span>70</span><span>90</span><span>110</span><span>140</span><span>160</span><i>kHz</i></div>
         <div class="nd" id="nd"></div>
       </div>
-    </div></div></div>
+    </div></div>
+    <div class="keys" id="keys"></div>
+    </div>
   </div>
   <section class="info">
     <div class="time"><span id="hm">--:--</span><small id="ss">--</small></div>
@@ -237,7 +251,7 @@ body.L-flip .date{text-transform:uppercase;letter-spacing:.2em;font-size:clamp(1
       <button class="opt" data-l="antigo"><i class="sw v"></i><div><b>Antigo</b><span>Madeira, latão e números romanos</span></div></button>
       <button class="opt" data-l="flip"><i class="sw f"></i><div><b>Cartelas</b><span>Rádio-relógio amarelo anos 70, números que viram</span></div></button>
     </div>
-    <div class="acts"><span class="ver">Versão 2.2 · 6 de dezembro</span><button type="button" class="ok" id="lclose">Pronto</button></div>
+    <div class="acts"><span class="ver">Versão 2.3 · 6 de dezembro</span><button type="button" class="ok" id="lclose">Pronto</button></div>
   </div>
 </div>
 
@@ -277,6 +291,9 @@ function setLayout(l){
   layout = l; document.body.className = 'L-' + l; store.set('layout', l);
   document.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.l === l)));
   faceKey = ''; lastMin = -1;
+  /* Cartelas: date, buttons and "Escolher música" live inside the cabinet */
+  const host = l === 'flip' ? $('keys') : document.querySelector('.info');
+  host.append($('date'), document.querySelector('.ctl'), $('cfg'));
 }
 $('lay').addEventListener('click', () => { $('lsheet').hidden = false; var po = document.querySelector('.opt[aria-pressed=true]'); if (po) po.focus(); });
 document.querySelectorAll('.opt').forEach(o => o.addEventListener('click', () => setLayout(o.dataset.l)));
