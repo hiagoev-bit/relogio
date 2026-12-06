@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relógio de Parede</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,200..700&family=Jost:wght@400;500&family=Share+Tech+Mono&family=IM+Fell+English+SC&family=IM+Fell+English:ital@1&display=swap">
+<style>
+/* VOICE: a bedside clock that can change its clothes.
+   IDEA: one clock, four faces: digital, modern dial, 60s clock-radio, antique wall clock.
+   PICTURE: the clock itself fills the landscape screen.
+   COLOUR and TYPE: each layout keeps its own world; the minimal ones follow light/dark.
+   LAYOUT: landscape first (Galaxy A30, ~846x340 visible); portrait stacks. */
+:root{color-scheme:light;--bg:#f3f2ee;--ink:#151515;--soft:#8a8986;--line:#d9d7d0;--face:#ffffff;--hot:#ff5440;
+  --font:"Archivo","Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141517;--ink:#efede6;--soft:#7d7e81;--line:#2c2e31;--face:#1b1d20}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141517;--ink:#efede6;--soft:#7d7e81;--line:#2c2e31;--face:#1b1d20}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--font);overflow:hidden;-webkit-tap-highlight-color:transparent}
+.app{height:100%;display:grid;place-items:center;
+  padding:max(10px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;gap:clamp(20px,6vw,80px)}
+.dw{display:none}
+#dial{display:block;aspect-ratio:1;max-width:100%}
+.info{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(8px,calc(var(--vh,1vh)*3.5),26px)}
+.time{font-weight:250;font-variation-settings:"wdth" 112;font-size:min(42vh,calc(var(--vh,1vh)*42),24vw,300px);line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:baseline;gap:.08em}
+.time small{font-size:.28em;font-weight:400;color:var(--soft);letter-spacing:0}
+.date{font-size:clamp(14px,calc(var(--vh,1vh)*4.4),20px);color:var(--soft)}
+.date b{color:var(--ink);font-weight:500}
+.ctl{display:flex;gap:clamp(12px,2.6vw,26px);align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.b{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--soft);font:500 12px/1 var(--font);text-decoration:none;cursor:pointer;min-width:52px}
+.b i{width:min(52px,calc(var(--vh,1vh)*13));height:min(52px,calc(var(--vh,1vh)*13));min-width:44px;min-height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--ink);transition:background .2s,border-color .2s,color .2s,box-shadow .2s}
+.b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.b.play svg{fill:currentColor;stroke:none}
+.b[aria-pressed=true] i,.b.on i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.b:focus-visible i,.opt:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.pick{background:none;border:0;padding:6px 0;color:var(--soft);font:13px var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* --- Ponteiros: modern dial + time --- */
+body.L-analog .stage{grid-template-columns:auto minmax(0,1fr)}
+body.L-analog .dw{display:block}
+body.L-analog #dial{width:min(84vh,calc(var(--vh,1vh)*84),44vw,560px)}
+body.L-analog .info{align-items:flex-start;text-align:left}
+body.L-analog .time{font-size:min(28vh,calc(var(--vh,1vh)*28),12.5vw,170px)}
+body.L-analog .ctl{justify-content:flex-start}
+
+/* --- Rádio: 60s clock-radio front panel --- */
+body.L-radio{--bg:#141210;--ink:#e6e3dc;--soft:#b9b6ae;--line:#8c8f94;--hot:#ff9a2e}
+body.L-radio .stage{grid-template-columns:1fr 1fr;gap:0;width:min(100%,calc((calc(var(--vh,1vh)*100) - 24px)*2.05),1100px);padding:7px;border-radius:14px;
+  background:linear-gradient(135deg,#fff,#d9dcdf 30%,#8c9095 55%,#f2f4f6 80%,#9a9ea3);box-shadow:0 6px 20px rgba(0,0,0,.6)}
+body.L-radio .dw{display:grid;place-items:center;align-self:stretch;padding:5%;border-radius:9px 0 0 9px;background:radial-gradient(circle at 40% 40%,#e8cd80,#d7b866 60%,#b8953f)}
+body.L-radio #dial{width:min(calc(var(--vh,1vh)*68),38vw)}
+body.L-radio .info{align-self:stretch;justify-content:center;border-radius:0 9px 9px 0;padding:4% 5%;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),linear-gradient(180deg,#6c6e72,#5c5e62 50%,#48494d)}
+body.L-radio .time{font:400 min(calc(var(--vh,1vh)*17),8vw)/1 "Share Tech Mono",Consolas,monospace;color:#ff9a2e;text-shadow:0 0 12px rgba(255,140,30,.75);
+  background:#241309;padding:.12em .3em;border-radius:6px;box-shadow:inset 0 3px 6px rgba(0,0,0,.8),0 0 0 3px #8c8f94;letter-spacing:.02em}
+body.L-radio .time small{color:#c87420;text-shadow:none}
+body.L-radio .date,body.L-radio .b,body.L-radio .pick{font-family:Jost,"Century Gothic",sans-serif;text-transform:uppercase;letter-spacing:.18em}
+body.L-radio .date{font-size:clamp(11px,calc(var(--vh,1vh)*3.4),15px)}
+body.L-radio .date b{color:var(--ink);font-weight:500}
+body.L-radio .b{font-size:11px}
+body.L-radio .b i{border:0;color:#2a2b2e;background:radial-gradient(circle at 35% 30%,#fff,#d9dcdf 35%,#7d8187 75%,#4c5055);box-shadow:0 4px 8px rgba(0,0,0,.55)}
+body.L-radio .b[aria-pressed=true] i,body.L-radio .b.on i{background:radial-gradient(circle at 35% 30%,#ffd08a,#ff9a2e 60%,#a24d00);color:#2a1300;box-shadow:0 0 14px rgba(255,150,40,.7)}
+body.L-radio .pick{font-size:11px;padding:2px 0}
+body.L-radio .info{gap:clamp(6px,calc(var(--vh,1vh)*2.4),18px)}
+body.L-radio .ctl{flex-wrap:nowrap;gap:clamp(6px,1.4vw,14px)}
+body.L-radio .b{min-width:0;font-size:10px;letter-spacing:.1em}
+body.L-radio .b i{width:min(46px,calc(var(--vh,1vh)*11));height:min(46px,calc(var(--vh,1vh)*11));min-width:40px;min-height:40px}
+
+/* --- Antigo: walnut and brass wall clock --- */
+body.L-antigo{--bg:#2a1710;--ink:#efe4c8;--soft:#c9a15a;--line:#8a6a2e;--hot:#c9a15a;
+  background:repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),radial-gradient(ellipse at 50% 30%,#6b3d24,#4a2a1a 45%,#2a1710)}
+body.L-antigo .stage{grid-template-columns:auto minmax(0,1fr)}
+body.L-antigo .dw{display:block}
+body.L-antigo #dial{width:min(88vh,calc(var(--vh,1vh)*88),48vw,560px)}
+body.L-antigo .time{display:none}
+body.L-antigo .date{font:italic clamp(18px,calc(var(--vh,1vh)*7),30px)/1.2 "IM Fell English",Georgia,serif;color:var(--ink)}
+body.L-antigo .date b{display:block;font:normal 1.25em "IM Fell English SC",Georgia,serif;color:#c9a15a;letter-spacing:.04em}
+body.L-antigo .b,body.L-antigo .pick{font-family:"IM Fell English SC",Georgia,serif;font-size:14px;color:#e9d6a6}
+body.L-antigo .b i{border:1px solid #5a431c;color:#2b2118;background:linear-gradient(180deg,#e6c47e,#c9a15a 55%,#8a6a2e);box-shadow:0 2px 0 #3d2c12,inset 0 1px 0 rgba(255,255,255,.4)}
+body.L-antigo .b[aria-pressed=true] i,body.L-antigo .b.on i{background:linear-gradient(180deg,#a8853f,#8a6a2e);color:#efe4c8;box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+
+@media (orientation:portrait){
+  body .stage{grid-template-columns:minmax(0,1fr)!important;width:auto}
+  body .info{align-items:center!important;text-align:center!important}
+  body .ctl{justify-content:center!important}
+  body #dial{width:min(78vw,calc(var(--vh,1vh)*44))!important}
+  .time{font-size:min(21vw,calc(var(--vh,1vh)*22))}
+  body.L-analog .time{font-size:min(17vw,calc(var(--vh,1vh)*12))}
+  body.L-radio .dw,body.L-radio .info{border-radius:9px}
+  body.L-radio .stage{gap:7px}
+}
+
+/* sheets */
+.sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px;z-index:5}
+.card{width:min(100%,560px);max-height:100%;overflow:auto;background:#1d1f22;color:#f0eee8;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;font-family:"Archivo",Arial,sans-serif}
+.card h2{margin:0;font-size:17px;font-weight:600}
+.card p{margin:0;font-size:14px;color:#a9a8a4;line-height:1.45}
+.card input{font:16px Archivo,Arial,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid #3a3d41;background:#131416;color:#f0eee8;width:100%}
+.err{color:#ff7a66;font-size:13px;min-height:1.2em}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acts button{font:500 14px Archivo,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #3a3d41;background:none;color:#f0eee8;cursor:pointer}
+.acts .ok,.card .ok{background:#f0eee8;color:#151515;border-color:#f0eee8}
+#sheet{align-items:start;padding-top:max(8px,env(safe-area-inset-top))}
+#sheet .card{gap:8px;padding:12px 16px}
+.card .row{display:flex;gap:8px}
+.card .row input{flex:1}
+.card .row button,.card .paste{font:600 15px Archivo,Arial,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #f0eee8;cursor:pointer}
+.card .paste{min-height:48px;width:100%}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;border:1.5px solid #34373b;background:#25282c;color:#f0eee8;cursor:pointer;text-align:left;font:inherit;min-height:64px}
+.opt[aria-pressed=true]{border-color:#f0eee8;background:#2f3338}
+.opt .sw{font-style:normal;flex:none;width:64px;height:40px;border-radius:7px;display:grid;place-items:center;font-size:13px;overflow:hidden}
+.opt b{display:block;font-size:15px;font-weight:600}
+.opt span{font-size:12.5px;color:#a9a8a4}
+.sw.d{background:#141517;color:#efede6;font-weight:300;font-size:17px}
+.sw.a{background:#141517}
+.sw.a::before{content:"";width:28px;height:28px;border-radius:50%;background:#1b1d20;border:1.5px solid #efede6;box-shadow:inset 0 0 0 5px #1b1d20,inset 0 0 0 6px #ff5440}
+.sw.r{background:linear-gradient(90deg,#d7b866 50%,#5c5e62 50%);box-shadow:inset 0 0 0 3px #c9ccd0}
+.sw.r::before{content:"";width:22px;height:22px;border-radius:50%;background:#f1ead6;margin-right:28px;border:2px solid #d9dcdf}
+.sw.v{background:radial-gradient(ellipse at 50% 30%,#6b3d24,#2a1710)}
+.sw.v::before{content:"";width:28px;height:28px;border-radius:50%;background:#efe4c8;border:4px solid #c9a15a}
+@media (max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.b i{transition:none}}
+</style>
+</head>
+<body class="L-digital">
+<main class="app">
+ <div class="stage">
+  <div class="dw"><canvas id="dial" role="img" aria-label="Relógio de ponteiros"></canvas></div>
+  <section class="info">
+    <div class="time"><span id="hm">--:--</span><small id="ss">--</small></div>
+    <div class="date" id="date">&nbsp;</div>
+    <div class="ctl">
+      <button class="b" id="snd" aria-label="Som: desligado">
+        <i><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="w1" d="M16.5 9.5a4 4 0 0 1 0 5" opacity=".25"/><path id="w2" d="M19 7a7.5 7.5 0 0 1 0 10" opacity=".25"/></svg></i>
+        <span id="sndl">Som desl.</span>
+      </button>
+      <button class="b" id="wake" aria-pressed="false" aria-label="Manter tela acesa">
+        <i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></i>
+        <span>Tela acesa</span>
+      </button>
+      <button class="b play" id="prev" aria-label="Música anterior" hidden>
+        <i><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM19 5v14L9 12z"/></svg></i>
+      </button>
+      <a class="b play" id="spot" href="https://open.spotify.com/" target="_blank" rel="noopener" aria-label="Tocar música">
+        <i><svg viewBox="0 0 24 24"><path id="pp" d="M8 4.5v15l12-7.5z"/></svg></i>
+      </a>
+      <button class="b play" id="next" aria-label="Próxima música" hidden>
+        <i><svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM5 5v14l10-7z"/></svg></i>
+      </button>
+      <button class="b" id="lay" aria-label="Escolher layout">
+        <i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></i>
+        <span>Layout</span>
+      </button>
+    </div>
+    <button class="pick" id="cfg">Escolher música</button>
+  </section>
+ </div>
+</main>
+
+<div class="sheet" id="lsheet" hidden>
+  <div class="card" role="dialog" aria-label="Escolha o layout">
+    <h2>Escolha o layout</h2>
+    <div class="opts">
+      <button class="opt" data-l="digital"><i class="sw d">12:20</i><div><b>Digital</b><span>Só os números, bem grandes</span></div></button>
+      <button class="opt" data-l="analog"><i class="sw a"></i><div><b>Ponteiros</b><span>Mostrador moderno e a hora</span></div></button>
+      <button class="opt" data-l="radio"><i class="sw r"></i><div><b>Rádio retrô</b><span>Painel de rádio-relógio anos 60</span></div></button>
+      <button class="opt" data-l="antigo"><i class="sw v"></i><div><b>Antigo</b><span>Madeira, latão e números romanos</span></div></button>
+    </div>
+    <div class="acts"><button type="button" class="ok" id="lclose">Pronto</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <form class="card" id="form" novalidate>
+    <h2>Sua música no Spotify</h2>
+    <button type="button" class="ok paste" id="pasteSave" hidden>Colar o link copiado e salvar</button>
+    <div class="row">
+      <input id="splink" type="text" inputmode="url" enterkeyhint="done" autocapitalize="off" spellcheck="false" placeholder="ou cole o link aqui" autocomplete="off">
+      <button type="submit" class="ok">Salvar</button>
+    </div>
+    <div class="err" id="err"></div>
+    <p>No Spotify, abra a playlist e toque em Compartilhar → Copiar link.</p>
+    <div class="acts">
+      <button type="button" id="clear">Limpar</button>
+      <button type="button" id="cancel">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<script>
+{
+function setVh(){ document.documentElement.style.setProperty('--vh', (window.innerHeight/100) + 'px'); }
+setVh(); window.addEventListener('resize', setVh); window.addEventListener('orientationchange', function(){ setTimeout(setVh, 300); });
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasApp = !!(window.Android && Android.getValue); /* inside the Android app: saved in the app itself */
+const store = { get(k){ try { if (hasApp) { const v = Android.getValue(k); return v === null || v === undefined || v === '' ? null : v; } return localStorage.getItem(k); } catch(e){ return null; } },
+                set(k,v){ try { if (hasApp) { Android.setValue(k, v == null ? '' : v); return; } v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} } };
+const dial = $('dial'), g = dial.getContext('2d');
+let layout = 'digital', face = null, faceKey = '', C = {};
+
+/* ---------- layout choice ---------- */
+const LAYOUTS = ['digital','analog','radio','antigo'];
+function setLayout(l){
+  if (!LAYOUTS.includes(l)) l = 'digital';
+  layout = l; document.body.className = 'L-' + l; store.set('layout', l);
+  document.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.l === l)));
+  faceKey = ''; lastMin = -1;
+}
+$('lay').addEventListener('click', () => { $('lsheet').hidden = false; var po = document.querySelector('.opt[aria-pressed=true]'); if (po) po.focus(); });
+document.querySelectorAll('.opt').forEach(o => o.addEventListener('click', () => setLayout(o.dataset.l)));
+$('lclose').addEventListener('click', () => { $('lsheet').hidden = true; });
+$('lsheet').addEventListener('click', e => { if (e.target === $('lsheet')) $('lsheet').hidden = true; });
+
+/* ---------- dial faces ---------- */
+function css(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function buildFace(S){
+  const f = document.createElement('canvas'); f.width = f.height = S;
+  const x = f.getContext('2d'), R = S/2; x.translate(R,R);
+  const ring = (r, stops, a, b) => { const gr = x.createLinearGradient(a*R,a*R,b*R,b*R); stops.forEach((c,i) => gr.addColorStop(i/(stops.length-1), c)); x.beginPath(); x.arc(0,0,r,0,7); x.fillStyle = gr; x.fill(); };
+  const ticks = (out, inMaj, inMin, wMaj, wMin, col, alphaMin) => {
+    for (let i = 0; i < 60; i++){ const big = i % 5 === 0; x.save(); x.rotate(i*Math.PI/30);
+      x.strokeStyle = col; x.globalAlpha = big ? 1 : alphaMin; x.lineWidth = big ? wMaj : wMin; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(0,-out); x.lineTo(0,-(big ? inMaj : inMin)); x.stroke(); x.restore(); }
+    x.globalAlpha = 1; };
+  if (layout === 'analog'){
+    x.beginPath(); x.arc(0,0,R*.985,0,7); x.fillStyle = C.face; x.fill(); x.lineWidth = S*.004; x.strokeStyle = C.line; x.stroke();
+    for (let i = 0; i < 60; i++){ const big = i % 5 === 0, q = i % 15 === 0; x.save(); x.rotate(i*Math.PI/30);
+      x.strokeStyle = big ? C.ink : C.soft; x.globalAlpha = big ? 1 : .45; x.lineCap = 'round';
+      x.lineWidth = q ? S*.014 : big ? S*.008 : S*.003;
+      x.beginPath(); x.moveTo(0,-R*.9); x.lineTo(0,-R*(q ? .76 : big ? .8 : .86)); x.stroke(); x.restore(); }
+    x.globalAlpha = 1;
+  } else if (layout === 'radio'){
+    ring(R*.99, ['#ffffff','#9a9ea3','#f1f3f5','#6f7378'], -1, 1);
+    const gr = x.createRadialGradient(-R*.25,-R*.3,R*.05,0,0,R*.93);
+    gr.addColorStop(0,'#fbf7ea'); gr.addColorStop(.75,'#efe7d0'); gr.addColorStop(1,'#d8ccad');
+    x.beginPath(); x.arc(0,0,R*.92,0,7); x.fillStyle = gr; x.fill();
+    ticks(R*.86, R*.76, R*.81, S*.012, S*.004, '#1a1714', 1);
+    x.fillStyle = '#1a1714'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `500 ${Math.round(R*.15)}px Jost, "Century Gothic", sans-serif`;
+    for (let n = 1; n <= 12; n++){ const a = n*Math.PI/6; x.fillText(String(n), Math.sin(a)*R*.62, -Math.cos(a)*R*.62 + R*.01); }
+    x.font = `500 ${Math.round(R*.07)}px Jost, sans-serif`; x.fillStyle = 'rgba(26,23,20,.55)'; x.fillText('TRANSISTOR', 0, R*.33);
+  } else {
+    ring(R*.99, ['#f1d48f','#b8893e','#e6c47e','#6e5222'], -1, 1);
+    x.beginPath(); x.arc(0,0,R*.9,0,7); x.fillStyle = '#5a431c'; x.fill();
+    ring(R*.885, ['#e6c47e','#a07a35','#f1d48f'], 1, -1);
+    const gr = x.createRadialGradient(-R*.2,-R*.25,R*.1,0,0,R*.85);
+    gr.addColorStop(0,'#f7eed6'); gr.addColorStop(.7,'#eadcb8'); gr.addColorStop(1,'#cdb88a');
+    x.beginPath(); x.arc(0,0,R*.84,0,7); x.fillStyle = gr; x.fill();
+    x.strokeStyle = '#2b2118'; x.lineWidth = S*.003;
+    [R*.78, R*.72].forEach(r => { x.beginPath(); x.arc(0,0,r,0,7); x.stroke(); });
+    ticks(R*.78, R*.72, R*.72, S*.009, S*.003, '#2b2118', 1);
+    x.fillStyle = '#2b2118'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `${Math.round(R*.15)}px "IM Fell English SC", "Times New Roman", serif`;
+    ['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].forEach((n,i) => { x.save(); x.rotate(i*Math.PI/6); x.translate(0,-R*.6); x.fillText(n,0,0); x.restore(); });
+    x.font = `italic ${Math.round(R*.065)}px "IM Fell English", Georgia, serif`; x.fillStyle = 'rgba(43,33,24,.7)';
+    x.fillText('Fabricado em 1889', 0, -R*.3);
+  }
+  if (layout !== 'analog'){
+    const gl = x.createLinearGradient(-R*.7,-R*.9,R*.3,R*.2);
+    gl.addColorStop(0,'rgba(255,255,255,.3)'); gl.addColorStop(.45,'rgba(255,255,255,0)');
+    x.beginPath(); x.arc(0,0,R*.9,0,7); x.fillStyle = gl; x.fill();
+  }
+  return f;
+}
+function baton(a, len, w, tail, col){
+  g.save(); g.rotate(a); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(0,tail); g.lineTo(0,-len); g.stroke(); g.restore();
+}
+function leaf(a, len, w, col){
+  g.save(); g.rotate(a); g.fillStyle = col; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = w; g.shadowOffsetY = w*.5;
+  g.beginPath(); g.moveTo(-w*.35, len*.14); g.lineTo(-w*.35, -len*.62);
+  g.quadraticCurveTo(-w*1.7, -len*.78, 0, -len); g.quadraticCurveTo(w*1.7, -len*.78, w*.35, -len*.62);
+  g.lineTo(w*.35, len*.14); g.closePath(); g.fill(); g.restore();
+}
+function draw(now){
+  if (layout === 'digital') return;
+  const r = dial.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 3), S = Math.round(r.width * dpr);
+  if (!S) return;
+  const key = layout + S + (layout === 'analog' ? css('--face') + css('--ink') : '');
+  if (key !== faceKey){
+    dial.width = dial.height = S;
+    C = { ink: css('--ink'), soft: css('--soft'), line: css('--line'), face: css('--face'), hot: css('--hot') };
+    face = buildFace(S); faceKey = key;
+  }
+  const R = S/2;
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,S,S); g.drawImage(face,0,0); g.translate(R,R);
+  const ms = now.getMilliseconds(), s = now.getSeconds(), m = now.getMinutes(), h = now.getHours() % 12;
+  const ha = (h + m/60) * Math.PI/6, ma = (m + s/60) * Math.PI/30;
+  if (layout === 'analog'){
+    baton(ha, R*.48, S*.022, R*.06, C.ink); baton(ma, R*.74, S*.014, R*.06, C.ink);
+    baton((reduce ? s : s + ms/1000) * Math.PI/30, R*.82, S*.006, R*.16, C.hot);
+    g.beginPath(); g.arc(0,0,S*.022,0,7); g.fillStyle = C.hot; g.fill();
+    g.beginPath(); g.arc(0,0,S*.008,0,7); g.fillStyle = C.face; g.fill();
+  } else if (layout === 'radio'){
+    g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = S*.01; g.shadowOffsetY = S*.006;
+    baton(ha, R*.48, S*.032, R*.1, '#1a1714'); baton(ma, R*.72, S*.022, R*.12, '#1a1714');
+    baton(s * Math.PI/30, R*.8, S*.008, R*.2, '#c8321e');
+    g.shadowColor = 'transparent';
+    g.beginPath(); g.arc(0,0,S*.04,0,7); g.fillStyle = '#1a1714'; g.fill();
+    g.beginPath(); g.arc(0,0,S*.015,0,7); g.fillStyle = '#c8321e'; g.fill();
+  } else {
+    leaf(ha, R*.45, S*.022, '#1b1410'); leaf(ma, R*.66, S*.016, '#1b1410');
+    baton(s * Math.PI/30, R*.74, S*.005, R*.18, '#8b2a1a');
+    const cg = g.createRadialGradient(-2,-2,1,0,0,S*.03); cg.addColorStop(0,'#f6dd9d'); cg.addColorStop(1,'#7a5a24');
+    g.beginPath(); g.arc(0,0,S*.028,0,7); g.fillStyle = cg; g.fill();
+  }
+}
+
+/* ---------- time and date ---------- */
+const fd = new Intl.DateTimeFormat('pt-BR', { weekday:'long' });
+const fm = new Intl.DateTimeFormat('pt-BR', { day:'numeric', month:'long' });
+let lastMin = -1;
+function text(now){
+  $('ss').textContent = String(now.getSeconds()).padStart(2,'0');
+  if (now.getMinutes() === lastMin) return; lastMin = now.getMinutes();
+  $('hm').textContent = String(now.getHours()).padStart(2,'0') + ':' + String(lastMin).padStart(2,'0');
+  const w = fd.format(now), d = $('date'); d.textContent = '';
+  const b = document.createElement('b'); b.textContent = w[0].toUpperCase() + w.slice(1);
+  d.append(b, (layout === 'antigo' ? ' ' : ', ') + fm.format(now));
+}
+
+/* ---------- sound: off -> tick -> tick + hourly chime ---------- */
+let ac = null, mode = 0, lastSec = -1, lastHour = -1;
+const MODES = [['Som desl.','desligado'],['Tique-taque','tique-taque'],['Toque na hora','tique-taque e toque de hora em hora']];
+function ctx(){ if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+function tick(hi){
+  const a = ctx(), n = Math.round(a.sampleRate*.025), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/n, 6);
+  const src = a.createBufferSource(); src.buffer = buf;
+  const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hi ? 3000 : 2200; f.Q.value = 4;
+  const v = a.createGain(); v.gain.value = .35;
+  src.connect(f).connect(v).connect(a.destination); src.start();
+}
+function chime(delay){
+  const a = ctx(), t = a.currentTime + delay;
+  const notes = layout === 'antigo' ? [[196,.45],[392,.16],[588,.08]] : [[660,.22],[990,.08]];
+  notes.forEach(([fr,vol]) => {
+    const o = a.createOscillator(), v = a.createGain(); o.frequency.value = fr;
+    v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(vol,t+.01); v.gain.exponentialRampToValueAtTime(.0001,t + (layout === 'antigo' ? 3 : 1.6));
+    o.connect(v).connect(a.destination); o.start(t); o.stop(t + 3.1);
+  });
+}
+function setMode(m){
+  mode = m; $('sndl').textContent = MODES[m][0];
+  $('snd').setAttribute('aria-label', 'Som: ' + MODES[m][1]);
+  $('snd').classList.toggle('on', m > 0);
+  $('w1').setAttribute('opacity', m >= 1 ? 1 : .25);
+  $('w2').setAttribute('opacity', m >= 2 ? 1 : .25);
+}
+$('snd').addEventListener('click', () => { setMode((mode + 1) % 3); if (mode) ctx(); if (mode === 2) chime(0); });
+
+/* ---------- keep screen on ---------- */
+const wk = $('wake'); let lock = null;
+async function askLock(){
+  if (window.Android && Android.keepScreenOn){ /* inside the Android app */
+    Android.keepScreenOn(true); wk.setAttribute('aria-pressed','true');
+    lock = { release(){ Android.keepScreenOn(false); }, addEventListener(){} }; return;
+  }
+  try { lock = await navigator.wakeLock.request('screen'); wk.setAttribute('aria-pressed','true');
+    lock.addEventListener('release', () => { lock = null; if (!document.hidden) wk.setAttribute('aria-pressed','false'); });
+  } catch(e){ lock = null; wk.setAttribute('aria-pressed','false'); }
+}
+wk.addEventListener('click', () => { if (lock){ lock.release(); lock = null; wk.setAttribute('aria-pressed','false'); } else askLock(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && wk.getAttribute('aria-pressed') === 'true' && !lock) askLock(); });
+
+/* ---------- music link, saved on this phone ---------- */
+const OK = /^https:\/\/(open\.spotify\.com|spotify\.link)\//i, sheet = $('sheet'), inp = $('splink');
+function applyLink(){ const v = store.get('spotifyLink'); $('spot').href = v && OK.test(v) ? v : 'https://open.spotify.com/'; $('cfg').textContent = v ? 'Trocar música' : 'Escolher música'; }
+$('cfg').addEventListener('click', () => { inp.value = store.get('spotifyLink') || ''; $('err').textContent = ''; sheet.hidden = false; if (!hasApp) inp.focus(); });
+/* in the Android app: control Spotify like headphone buttons; music keeps playing in the background */
+if (hasApp && Android.media){
+  const PLAY = 'M8 4.5v15l12-7.5z', PAUSE = 'M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z';
+  let assumed = false; /* our own idea of play state, used while the tick sound is on (it counts as audio too) */
+  const playing = () => { if (mode > 0) return assumed; try { return !!Android.isPlaying(); } catch(e){ return assumed; } };
+  const paint = () => { const p = playing(); $('pp').setAttribute('d', p ? PAUSE : PLAY); $('spot').setAttribute('aria-label', p ? 'Pausar música' : 'Tocar música'); };
+  $('prev').hidden = false; $('next').hidden = false;
+  $('spot').addEventListener('click', e => {
+    e.preventDefault();
+    if (playing()){ Android.media('pause'); assumed = false; setTimeout(paint, 500); paint(); return; }
+    Android.media('play'); assumed = true; paint();
+    setTimeout(() => {
+      if (mode === 0 && !Android.isPlaying()){
+        /* nothing started: open the saved playlist (or Spotify) so it can begin */
+        const v = store.get('spotifyLink');
+        if (v) location.href = v; else Android.openSpotify();
+        assumed = false;
+      }
+      paint();
+    }, 1500);
+  });
+  $('prev').addEventListener('click', () => { Android.media('prev'); assumed = true; setTimeout(paint, 700); });
+  $('next').addEventListener('click', () => { Android.media('next'); assumed = true; setTimeout(paint, 700); });
+  setInterval(paint, 1000); paint();
+}
+/* in the Android app: read the copied link directly, no keyboard needed */
+if (hasApp && Android.getClipboard){
+  $('pasteSave').hidden = false;
+  $('pasteSave').addEventListener('click', () => {
+    let t = ''; try { t = Android.getClipboard() || ''; } catch(e){}
+    if (!t){ $('err').textContent = 'Nada copiado ainda. No Spotify, toque em Compartilhar → Copiar link.'; return; }
+    inp.value = t;
+    $('form').dispatchEvent(new Event('submit', { cancelable: true }));
+  });
+}
+$('cancel').addEventListener('click', () => { sheet.hidden = true; });
+$('clear').addEventListener('click', () => { store.set('spotifyLink', null); applyLink(); sheet.hidden = true; });
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.hidden = true; });
+inp.addEventListener('input', () => { $('err').textContent = ''; });
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  /* the Spotify share text may carry words around the link: keep only the link */
+  const m = inp.value.match(/https?:\/\/(open\.spotify\.com|spotify\.link)\/[^\s"'<>]+/i);
+  if (!m){ $('err').textContent = 'Não achei um link do Spotify. Ele começa com https://open.spotify.com/'; return; }
+  const v = m[0].replace(/^http:/i, 'https:');
+  store.set('spotifyLink', v); applyLink(); inp.blur(); sheet.hidden = true;
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ sheet.hidden = true; $('lsheet').hidden = true; } });
+
+/* ---------- loop ---------- */
+function frame(){
+  const now = new Date(); draw(now); text(now);
+  const s = now.getSeconds();
+  if (s !== lastSec){
+    if (mode >= 1 && lastSec !== -1) tick(s % 2 === 0);
+    if (mode === 2 && s === 0 && now.getMinutes() === 0 && lastHour !== now.getHours()){
+      lastHour = now.getHours(); const n = now.getHours() % 12 || 12;
+      for (let i = 0; i < n; i++) chime(i * (layout === 'antigo' ? 1.8 : .8));
+    }
+    lastSec = s;
+  }
+  requestAnimationFrame(frame);
+}
+applyLink();
+setLayout(store.get('layout') || 'digital');
+if (document.fonts) document.fonts.ready.then(() => { faceKey = ''; });
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
