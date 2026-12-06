@@ -83,6 +83,51 @@ body.L-antigo .b,body.L-antigo .pick{font-family:"IM Fell English SC",Georgia,se
 body.L-antigo .b i{border:1px solid #5a431c;color:#2b2118;background:linear-gradient(180deg,#e6c47e,#c9a15a 55%,#8a6a2e);box-shadow:0 2px 0 #3d2c12,inset 0 1px 0 rgba(255,255,255,.4)}
 body.L-antigo .b[aria-pressed=true] i,body.L-antigo .b.on i{background:linear-gradient(180deg,#a8853f,#8a6a2e);color:#efe4c8;box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
 
+/* --- Cartelas: 70s yellow flip-clock radio --- */
+.fr{display:none}
+body.L-flip{--bg:#33402a;--ink:#f1efe6;--soft:#c9cbb8;--line:#9fa39a;--hot:#e03a2f;
+  background:radial-gradient(ellipse at 50% 35%,#55663e,#33402a 60%,#222b1b)}
+body.L-flip .dw,body.L-flip .time{display:none}
+body.L-flip .stage{grid-template-columns:minmax(0,1fr);gap:clamp(8px,calc(var(--vh,1vh)*3),20px);width:min(100%,calc((var(--vh,1vh)*100 - 150px)*3.1),1100px)}
+body.L-flip .fr{display:block;width:100%;container-type:inline-size}
+body.L-flip .info{gap:clamp(6px,calc(var(--vh,1vh)*2.2),16px)}
+body.L-flip .date{text-transform:uppercase;letter-spacing:.2em;font-size:clamp(11px,calc(var(--vh,1vh)*3.2),15px);color:var(--soft)}
+.fr .cab{border-radius:2.2cqw;padding:3cqw 2.2cqw 2.2cqw;background:linear-gradient(180deg,#f6c93a,#e3a91a 40%,#c98f0f);
+  box-shadow:inset 0 .4cqw .6cqw rgba(255,255,255,.45),inset 0 -.6cqw 1cqw rgba(0,0,0,.25),0 2cqw 3cqw rgba(0,0,0,.45)}
+.fr .bez{padding:1cqw;border-radius:1.2cqw;background:linear-gradient(180deg,#f4f5f6,#b9bcc0 45%,#e6e8ea 55%,#8d9196)}
+.fr .win{display:grid;grid-template-columns:4.6cqw auto 2.6cqw minmax(0,1fr);align-items:center;gap:2.2cqw;padding:2cqw 2.4cqw;border-radius:.6cqw;
+  background:linear-gradient(180deg,#5d5f60,#4a4c4d 50%,#3e4041);box-shadow:inset 0 .3cqw .8cqw rgba(0,0,0,.6)}
+.fr .drum{height:15cqw;border-radius:.6cqw;overflow:hidden;position:relative;background:#111;box-shadow:inset 0 0 0 .25cqw #777}
+.fr .drum ol{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:50%;transition:transform .35s ease}
+.fr .drum li{height:3.6cqw;text-align:center;font:600 2.5cqw/3.6cqw Archivo,Arial,sans-serif;color:#eee;font-variant-numeric:tabular-nums}
+.fr .drum::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,0) 38%,rgba(0,0,0,0) 62%,rgba(0,0,0,.85))}
+.fr .drum::after{content:"";position:absolute;right:0;top:calc(50% - .5cqw);border:.5cqw solid transparent;border-right-color:#e03a2f;z-index:2}
+.fr .cards{display:flex;gap:1cqw}
+.fc{position:relative;width:15cqw;height:16.5cqw;perspective:40cqw;border-radius:.8cqw;box-shadow:0 .5cqw .9cqw rgba(0,0,0,.55)}
+.fc .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:linear-gradient(180deg,#2c2c2c,#161616);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.fc .h span{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;
+  font:600 12.5cqw/1 Archivo,"Arial Narrow",Arial,sans-serif;font-variation-settings:"wdth" 78;color:#f4f4f0;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fc .t,.fc .lf{top:0;border-radius:.8cqw .8cqw 0 0}
+.fc .t span,.fc .lf span{top:0}
+.fc .b,.fc .lb{bottom:0;border-radius:0 0 .8cqw .8cqw;background:linear-gradient(180deg,#131313,#242424)}
+.fc .b span,.fc .lb span{bottom:0}
+.fc .lf{transform-origin:50% 100%;z-index:2}
+.fc .lb{transform-origin:50% 0;transform:rotateX(90deg);z-index:2}
+.fc::after{content:"";position:absolute;left:0;right:0;top:calc(50% - .15cqw);height:.3cqw;background:#050505;z-index:3}
+.fc.go .lf{animation:fdown .26s ease-in forwards}
+.fc.go .lb{animation:fup .26s .26s ease-out forwards}
+@keyframes fdown{to{transform:rotateX(-90deg)}}
+@keyframes fup{from{transform:rotateX(90deg)}to{transform:rotateX(0deg)}}
+.fr .sq{width:2.6cqw;height:4cqw;border-radius:.4cqw;background:linear-gradient(180deg,#e2e4e6,#8f9398);box-shadow:0 .3cqw .5cqw rgba(0,0,0,.5)}
+.fr .dial{position:relative;height:15cqw;border-radius:.6cqw;background:#121212;padding:1.4cqw 1.8cqw;display:flex;flex-direction:column;justify-content:space-between;
+  color:#e9e6da;font:500 1.7cqw/1 Jost,"Century Gothic",sans-serif;box-shadow:inset 0 0 0 .25cqw #777}
+.fr .sc{display:flex;justify-content:space-between;align-items:center;gap:.5cqw}
+.fr .sc b{font-weight:500;color:#f0b13a;min-width:2.8cqw}
+.fr .sc i{font-style:normal;font-size:1.2cqw;opacity:.65}
+.fr .tk{height:1.6cqw;margin-left:3.3cqw;background:repeating-linear-gradient(90deg,#e9e6da 0 .15cqw,transparent .15cqw 1.25cqw);opacity:.6}
+.fr .nd{position:absolute;top:.9cqw;bottom:.9cqw;width:.4cqw;background:#e03a2f;box-shadow:0 0 .9cqw rgba(224,58,47,.75);left:20%;transition:left 1s linear;z-index:1}
+@media (prefers-reduced-motion:reduce){.fc.go .lf,.fc.go .lb{animation:none}.fr .drum ol,.fr .nd{transition:none}}
+
 @media (orientation:portrait){
   body .stage{grid-template-columns:minmax(0,1fr)!important;width:auto}
   body .info{align-items:center!important;text-align:center!important}
@@ -110,6 +155,9 @@ body.L-antigo .b[aria-pressed=true] i,body.L-antigo .b.on i{background:linear-gr
 .card .row input{flex:1}
 .card .row button,.card .paste{font:600 15px Archivo,Arial,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #f0eee8;cursor:pointer}
 .card .paste{min-height:48px;width:100%}
+.sw.f{background:linear-gradient(180deg,#f6c93a,#d9a018);box-shadow:inset 0 0 0 3px #c9ccd0}
+.sw.f::before{content:"12 50";background:#1a1a1a;color:#fff;padding:3px 5px;border-radius:3px;font-weight:700;font-size:12px;letter-spacing:.04em}
+.opt:last-child:nth-child(odd){grid-column:1/-1}
 .ver{margin-right:auto;align-self:center;font-size:12px;color:#8d8c88}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opt{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;border:1.5px solid #34373b;background:#25282c;color:#f0eee8;cursor:pointer;text-align:left;font:inherit;min-height:64px}
@@ -132,6 +180,22 @@ body.L-antigo .b[aria-pressed=true] i,body.L-antigo .b.on i{background:linear-gr
 <main class="app">
  <div class="stage">
   <div class="dw"><canvas id="dial" role="img" aria-label="Relógio de ponteiros"></canvas></div>
+  <div class="fr" role="img" aria-label="Rádio-relógio de cartelas">
+    <div class="cab"><div class="bez"><div class="win">
+      <div class="drum"><ol id="drum"></ol></div>
+      <div class="cards">
+        <div class="fc" id="fh"><div class="h t"><span>--</span></div><div class="h b"><span>--</span></div><div class="h lf"><span>--</span></div><div class="h lb"><span>--</span></div></div>
+        <div class="fc" id="fm"><div class="h t"><span>--</span></div><div class="h b"><span>--</span></div><div class="h lf"><span>--</span></div><div class="h lb"><span>--</span></div></div>
+      </div>
+      <div class="sq"></div>
+      <div class="dial">
+        <div class="sc"><b>FM</b><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span><i>MHz</i></div>
+        <div class="tk"></div>
+        <div class="sc"><b>AM</b><span>53</span><span>60</span><span>70</span><span>90</span><span>110</span><span>140</span><span>160</span><i>kHz</i></div>
+        <div class="nd" id="nd"></div>
+      </div>
+    </div></div></div>
+  </div>
   <section class="info">
     <div class="time"><span id="hm">--:--</span><small id="ss">--</small></div>
     <div class="date" id="date">&nbsp;</div>
@@ -171,8 +235,9 @@ body.L-antigo .b[aria-pressed=true] i,body.L-antigo .b.on i{background:linear-gr
       <button class="opt" data-l="analog"><i class="sw a"></i><div><b>Ponteiros</b><span>Mostrador moderno e a hora</span></div></button>
       <button class="opt" data-l="radio"><i class="sw r"></i><div><b>Rádio retrô</b><span>Painel de rádio-relógio anos 60</span></div></button>
       <button class="opt" data-l="antigo"><i class="sw v"></i><div><b>Antigo</b><span>Madeira, latão e números romanos</span></div></button>
+      <button class="opt" data-l="flip"><i class="sw f"></i><div><b>Cartelas</b><span>Rádio-relógio amarelo anos 70, números que viram</span></div></button>
     </div>
-    <div class="acts"><span class="ver">Versão 2.1 · 6 de dezembro</span><button type="button" class="ok" id="lclose">Pronto</button></div>
+    <div class="acts"><span class="ver">Versão 2.2 · 6 de dezembro</span><button type="button" class="ok" id="lclose">Pronto</button></div>
   </div>
 </div>
 
@@ -206,7 +271,7 @@ const dial = $('dial'), g = dial.getContext('2d');
 let layout = 'digital', face = null, faceKey = '', C = {};
 
 /* ---------- layout choice ---------- */
-const LAYOUTS = ['digital','analog','radio','antigo'];
+const LAYOUTS = ['digital','analog','radio','antigo','flip'];
 function setLayout(l){
   if (!LAYOUTS.includes(l)) l = 'digital';
   layout = l; document.body.className = 'L-' + l; store.set('layout', l);
@@ -280,7 +345,7 @@ function leaf(a, len, w, col){
   g.lineTo(w*.35, len*.14); g.closePath(); g.fill(); g.restore();
 }
 function draw(now){
-  if (layout === 'digital') return;
+  if (layout === 'digital' || layout === 'flip') return;
   const r = dial.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 3), S = Math.round(r.width * dpr);
   if (!S) return;
   const key = layout + S + (layout === 'analog' ? css('--face') + css('--ink') : '');
@@ -423,9 +488,37 @@ $('form').addEventListener('submit', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ sheet.hidden = true; $('lsheet').hidden = true; } });
 
+/* ---------- Cartelas: flip cards, seconds drum, dial needle ---------- */
+const drum = $('drum');
+for (let i = 0; i < 62; i++){ const li = document.createElement('li'); li.textContent = String(i % 60).padStart(2,'0'); drum.appendChild(li); }
+function setCard(id, val){
+  const el = $(id), q = sel => el.querySelector(sel + ' span');
+  const old = q('.t').textContent;
+  if (old === val) return;
+  if (reduce || old === '--' || layout !== 'flip'){
+    ['.t','.b','.lf','.lb'].forEach(s => q(s).textContent = val); el.classList.remove('go'); return;
+  }
+  q('.t').textContent = val; q('.b').textContent = old; q('.lf').textContent = old; q('.lb').textContent = val;
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { q('.b').textContent = val; q('.lf').textContent = val; el.classList.remove('go'); }, 600);
+}
+let flipSec = -1;
+function flip(now){
+  if (layout !== 'flip') { flipSec = -1; return; }
+  const s = now.getSeconds(); if (s === flipSec) return; flipSec = s;
+  setCard('fh', String(now.getHours()).padStart(2,'0'));
+  setCard('fm', String(now.getMinutes()).padStart(2,'0'));
+  const li = drum.firstChild ? drum.firstChild.getBoundingClientRect().height : 0;
+  if (s === 0){ drum.style.transition = 'none'; drum.style.transform = `translateY(${-0.5 * li}px)`; void drum.offsetWidth; drum.style.transition = ''; }
+  drum.style.transform = `translateY(${-(s + 0.5) * li}px)`;
+  const p = (now.getMinutes() + s/60) / 60;   /* needle crosses the dial once an hour */
+  $('nd').style.left = (14 + p * 78).toFixed(2) + '%';
+}
+
 /* ---------- loop ---------- */
 function frame(){
-  const now = new Date(); draw(now); text(now);
+  const now = new Date(); draw(now); text(now); flip(now);
   const s = now.getSeconds();
   if (s !== lastSec){
     if (mode >= 1 && lastSec !== -1) tick(s % 2 === 0);
