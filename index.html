@@ -137,8 +137,12 @@ body.L-flip .fr{display:block;width:100%;container-type:inline-size}
 .fr .sc b{font-weight:500;color:#f0b13a;min-width:2.8cqw}
 .fr .sc i{font-style:normal;font-size:1.2cqw;opacity:.65}
 .fr .tk{height:1.6cqw;margin-left:3.3cqw;background:repeating-linear-gradient(90deg,#e9e6da 0 .15cqw,transparent .15cqw 1.25cqw);opacity:.6}
-.fr .nd{position:absolute;top:.9cqw;bottom:.9cqw;width:.4cqw;background:#e03a2f;box-shadow:0 0 .9cqw rgba(224,58,47,.75);left:20%;transition:left 1s linear;z-index:1}
-@media (prefers-reduced-motion:reduce){.fc.go .lf,.fc.go .lb{animation:none}.fr .drum ol,.fr .nd{transition:none}}
+.fr .nd{position:absolute;top:.9cqw;bottom:.9cqw;width:.4cqw;background:#e03a2f;box-shadow:0 0 .9cqw rgba(224,58,47,.75);left:20%;transition:left .9s cubic-bezier(.35,1.45,.55,1);z-index:1}
+.fr .nd.tune{animation:tune .9s ease-out}
+@keyframes tune{0%,100%{opacity:1}20%{opacity:.55;box-shadow:0 0 .4cqw rgba(224,58,47,.5)}45%{opacity:1;box-shadow:0 0 2.2cqw 0.3cqw rgba(255,90,60,.95)}65%{opacity:.75}}
+.fr .dial:has(.nd.tune) .sc span{animation:glow .9s ease-out}
+@keyframes glow{40%{color:#fff;text-shadow:0 0 .8cqw rgba(255,220,160,.9)}}
+@media (prefers-reduced-motion:reduce){.fc.go .lf,.fc.go .lb{animation:none}.fr .drum ol,.fr .nd{transition:none}.fr .nd.tune,.fr .dial .sc span{animation:none!important}}
 
 @media (orientation:portrait){
   body .stage{grid-template-columns:minmax(0,1fr)!important;width:auto}
@@ -251,7 +255,7 @@ body.L-flip .fr{display:block;width:100%;container-type:inline-size}
       <button class="opt" data-l="antigo"><i class="sw v"></i><div><b>Antigo</b><span>Madeira, latão e números romanos</span></div></button>
       <button class="opt" data-l="flip"><i class="sw f"></i><div><b>Cartelas</b><span>Rádio-relógio amarelo anos 70, números que viram</span></div></button>
     </div>
-    <div class="acts"><span class="ver">Versão 2.3 · 6 de dezembro</span><button type="button" class="ok" id="lclose">Pronto</button></div>
+    <div class="acts"><span class="ver">Versão 2.4 · 6 de dezembro</span><button type="button" class="ok" id="lclose">Pronto</button></div>
   </div>
 </div>
 
@@ -529,9 +533,21 @@ function flip(now){
   const li = drum.firstChild ? drum.firstChild.getBoundingClientRect().height : 0;
   if (s === 0){ drum.style.transition = 'none'; drum.style.transform = `translateY(${-0.5 * li}px)`; void drum.offsetWidth; drum.style.transition = ''; }
   drum.style.transform = `translateY(${-(s + 0.5) * li}px)`;
-  const p = (now.getMinutes() + s/60) / 60;   /* needle crosses the dial once an hour */
-  $('nd').style.left = (14 + p * 78).toFixed(2) + '%';
 }
+/* red needle = "station": skipping a song tunes to the next one, going back tunes to the previous */
+const STATIONS = [17, 26, 35, 44, 53, 62, 71, 80, 89];
+let station = parseInt(store.get('station'), 10);
+if (!(station >= 0 && station < STATIONS.length)) station = 2;
+function tune(step){
+  station = (station + step + STATIONS.length) % STATIONS.length;
+  store.set('station', String(station));
+  const nd = $('nd');
+  nd.style.left = STATIONS[station] + '%';
+  nd.classList.remove('tune'); void nd.offsetWidth; nd.classList.add('tune');
+}
+$('nd').style.left = STATIONS[station] + '%';
+$('prev').addEventListener('click', () => tune(-1));
+$('next').addEventListener('click', () => tune(1));
 
 /* ---------- loop ---------- */
 function frame(){
